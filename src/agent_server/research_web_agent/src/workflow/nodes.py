@@ -3,6 +3,9 @@ from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 from langchain_openai import ChatOpenAI
 import operator
 import os
+import logging
+
+logger = logging.getLogger(__name__)
 
 # Define the state of the graph
 class AgentState(TypedDict):
@@ -13,7 +16,7 @@ class AgentState(TypedDict):
 # In a real scenario, this would call a Search API (Tavily, Google, etc).
 # Here we simulate research using the LLM itself to "hallucinate" accurate info or retrieve internal knowledge.
 async def research_node(state: AgentState):
-    print("--- RESEARCHING ---")
+    logger.info("--- RESEARCHING ---")
     messages = state['messages']
     last_message = messages[-1]
     query = last_message.content
@@ -34,7 +37,7 @@ async def research_node(state: AgentState):
 # Node 2: Answer Node
 # Synthesizes the research data into a final answer
 async def answer_node(state: AgentState):
-    print("--- WRITING ANSWER ---")
+    logger.info("--- WRITING ANSWER ---")
     research_content = state['research_data']
     original_query = state['messages'][0].content
     

@@ -2,17 +2,20 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_openai import ChatOpenAI
 from langchain_core.output_parsers import StrOutputParser
 import os
+import logging
 from dotenv import load_dotenv
 
 # Load env if not already loaded
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 class PortugueseLangChainAgent:
     def __init__(self):
         api_key = os.getenv("OPENAI_API_KEY")
         if not api_key:
             # Fallback or error, but for this agent we typically need the key
-            print("Warning: OPENAI_API_KEY not found for PortugueseLangChainAgent")
+            logger.warning("Warning: OPENAI_API_KEY not found for PortugueseLangChainAgent")
             
         self.llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
         

@@ -1,5 +1,15 @@
 import sys
 import os
+import logging
+from dotenv import load_dotenv
+
+# Configure logging
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+logger = logging.getLogger(__name__)
+
+# Load env vars
+load_dotenv()
+
 # Ensure src is in python path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '../../')))
 
@@ -15,7 +25,7 @@ from a2a.types import AgentCard, AgentSkill, AgentCapabilities
 
 # Agent Executors
 from src.agent_server.research_web_agent.src.agent_executor import ResearchWebAgentExecutor
-from src.agent_server.portuguese_dict_agent.executor import PortugueseDictAgentExecutor
+from src.agent_server.portuguese_dict_agent.src.executor import PortugueseDictAgentExecutor
 
 async def discovery_endpoint(request):
     """
