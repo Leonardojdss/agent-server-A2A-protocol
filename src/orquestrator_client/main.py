@@ -44,12 +44,36 @@ async def orchestrate(user_message: str):
         
     print(f"    Found {len(agents)} agents: {[a['id'] for a in agents]}")
 
+    # 1.5 ENRICHMENT: Fetch full Agent Cards
+    print(f"[1.5] Fetching full Agent Cards for detailed context...")
+    enriched_agents = []
+    async with httpx.AsyncClient() as client:
+        for agent in agents:
+            # Basic info from discovery
+            ag_info = {
+                "path": agent['path'], 
+                "discovery_description": agent['description']
+            }
+            
+            # Fetch full card content
+            card_url = agent.get('card_url')
+            if card_url:
+                try:
+                    resp = await client.get(card_url, timeout=5.0)
+                    if resp.status_code == 200:
+                        ag_info['full_card'] = resp.json()
+                    else:
+                        print(f"    [Warn] Failed to fetch card from {card_url} ({resp.status_code})")
+                except Exception as e:
+                    print(f"    [Warn] Error fetching card from {card_url}: {e}")
+            
+            enriched_agents.append(ag_info)
+
     # 2. DECISION: Use LLM to pick the right agent.
     # We construct a context with the agent descriptions.
-    agents_context = json.dumps(
-        [{"path": a['path'], "description": a['description']} for a in agents],
-        indent=2, ensure_ascii=False
-    )
+    agents_context = json.dumps(enriched_agents, indent=2, ensure_ascii=False)
+    print("contexto dos agentes:")
+    print(agents_context)
     
     system_prompt = f"""
     You are an intelligent Orchestrator. 
@@ -74,7 +98,7 @@ async def orchestrate(user_message: str):
         try:
             client_ai = AsyncOpenAI(api_key=api_key)
             completion = await client_ai.chat.completions.create(
-                model="gpt-4o", # Prefer simpler model if not available
+                model="gpt-4.1",
                 messages=[
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_message}
